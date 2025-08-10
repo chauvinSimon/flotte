@@ -1,0 +1,23 @@
+[project]
+name = "flotte"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "simon chauvin", email = "simon.chauvin@accenture.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "colorlog>=6.9.0",
+    "grip>=4.6.2",
+    "matplotlib>=3.10.5",
+    "pyyaml>=6.0.2",
+]
+
+[project.scripts]
+# flotte = "flotte:main"
+flotte = "flotte.scripts.plot_impacts_on_buoyancy:plot_buoyant_force_comparisons"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

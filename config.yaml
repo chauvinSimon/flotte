@@ -1,0 +1,128 @@
+fig_save_name: buoyant_force_impacts.png
+#fig_save_name: buoyant_force_impacts_with_dead_see.png  # for Dead Sea
+
+env_references:
+  neoprene_thickness: 0
+  water_temperature: 20
+
+body_references:
+  # See table in https://us.humankinetics.com/blogs/excerpt/normal-ranges-of-body-weight-and-body-fat
+  - body_fat_percentage: 15
+    body_mass_kg: 54
+    body_height_cm: 169
+    colour: "limegreen"
+  - body_fat_percentage: 13
+    body_mass_kg: 68
+    body_height_cm: 188
+    colour: "deepskyblue"
+  - body_fat_percentage: 10
+    body_mass_kg: 75
+    body_height_cm: 188
+    colour: "darkorange"
+
+densities:  # kg/m3
+  neoprene: 150  # closed-cell neoprene foam
+  fat: 900
+  lean: 1100  # in reality, "lean mass" includes organs, water, mineral, etc.,  # todo: muscles and bones too
+
+# https://wikem.org/wiki/Estimating_body_surface_area
+#    - Head: approximately 9% of total BSA
+#    - Each hand: about 1% of total BSA (both hands ~2%)
+#    - Each foot: about 3.5% of total BSA (both feet ~7%)
+# So combined, the head, feet, and hands comprise roughly 18% of the total BSA.
+body_covered_by_neoprene_percentage: 82
+
+pull_boy_volume_cm3: 1500
+air_volume_liters: 4.8  # todo: determine and quote
+# todo: this volume may depend on body size
+
+to_plot:
+  - variable: "neoprene_thickness"
+    units: "mm"
+    range: [ 0, 5 ]
+    unit_step: 1
+    references:
+      2mm: [ 2, mediumorchid ]
+      3mm: [ 3, mediumorchid ]
+#      5mm: [ 5, mediumorchid ]
+  - variable: "water_density"
+    units: "kg/m^3"
+    range: [ 997, 1035 ]
+    unit_step: 5
+    references:
+#      Rimini==Brest: [ 1024, mediumorchid ]  # own measurements in June 2025
+      Mediterranean Sea: [ 1028, mediumorchid ]
+      Baltic Sea: [ 1005, mediumorchid ]  # because the Baltic Sea receives a large influx of freshwater from rivers, which dilutes the seawater
+      Freshwater: [ 998.3, mediumorchid ]
+#  - variable: "water_density"  # for Dead Sea
+#    units: "kg/m^3"
+#    range: [ 997, 1250 ]
+#    unit_step: 25
+#    references:
+#      Mediterranean Sea: [ 1028, mediumorchid ]
+#      Freshwater: [ 998.3, mediumorchid ]
+#      Dead Sea: [ 1240, magenta ]
+  - variable: "body_fat_percentage"
+    units: "%"
+    range: [ 5, 34 ]
+    unit_step: 5
+    references:
+      # different values for men and women
+      # no consensus on the exact values
+      # https://en.wikipedia.org/wiki/Obesity?utm_source=chatgpt.com#cite_ref-32
+      ~Obesity Wen: [ 25, mediumorchid ]
+      ~Obesity Women: [ 32, mediumorchid ]
+  - variable: "water_temperature"
+    units: "°C"
+    range: [ 10, 30 ]
+    unit_step: 5
+    references:
+      16deg: [ 16, mediumorchid ]
+#      20deg: [ 20, mediumorchid ]
+      24deg: [ 24, mediumorchid ]
+
+# todo: adjust the height of the text labels on the vertical lines showing the reference values
+y_axvline_N:
+  ref: 560
+  non_ref: 570
+
+max_improvement: 11
+#max_improvement: 27  # for Dead Sea
+
+logging:
+  log_name_template: "{timestamp}.log"
+  log_file_dir_name: "logs"
+
+  version: 1
+  disable_existing_loggers: False
+  formatters:
+    simple:
+      format: "%(asctime)s - %(levelname)-8s - %(name)s - %(message)s"
+    colored:
+      (): colorlog.ColoredFormatter
+      format: "%(log_color)s%(asctime)s - %(levelname)-8s - %(name)s - %(message)s"
+      log_colors:
+        DEBUG:    "cyan"
+        INFO:     "green"
+        WARNING:  "yellow"
+        ERROR:    "red"
+        CRITICAL: "bold_red"
+  handlers:
+    console:
+      class: logging.StreamHandler
+      level: INFO
+      formatter: colored  # Use the colored formatter for console output
+      stream: ext://sys.stdout
+    file:
+      class: logging.FileHandler
+      level: DEBUG
+      formatter: simple  # Use the simple formatter for file output
+      filename: "empty_name.log"  # will be overwritten
+  loggers:
+    GenTAI:
+      level: DEBUG
+      handlers: [ console, file ]
+      propagate: no  # If set to no, messages logged by this logger will not be passed to the root logger.
+  root:
+    level: DEBUG
+    handlers: [ console, file ]
